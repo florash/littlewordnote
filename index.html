@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>little word note</title>
+  <link rel="icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1e8; --paper: #fffaf2; --paper-2: #fcf6ee;
+      --line: #e7dccd; --text: #2f2a24; --muted: #7d746b;
+      --accent: #dd8d62; --accent-2: #6f8f7b;
+      --shadow: 0 12px 30px rgba(99,77,53,0.08); --radius: 24px;
+      --lift-shadow: 0 22px 44px rgba(99,77,53,0.14);
+      --soft-shadow: 0 10px 24px rgba(100,80,55,0.08);
+      --hover-y: -6px;
+      --font-cn: "FangSong", "STFangsong", "Songti SC", serif;
+      --font-en: "DM Sans", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-cn); color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.7) 0, rgba(255,255,255,0) 30%),
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,0.45) 0, rgba(255,255,255,0) 25%),
+        var(--bg);
+      min-height: 100vh; position: relative;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none;
+      opacity: 0.08;
+      background-image: radial-gradient(rgba(80,60,40,0.14) 0.6px, transparent 0.6px);
+      background-size: 10px 10px; mix-blend-mode: multiply;
+    }
+    .app { max-width: 920px; margin: 0 auto; padding: 24px 16px 60px; position: relative; z-index: 1; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 50; background: var(--bg); padding: 10px 0; margin-top: -10px; }
+    .brand { margin-top: 0; min-width: 0; overflow: hidden; border: none; background: transparent; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+    .brand:hover { opacity: 0.92; }
+    .brand small { font-family: "Caveat", cursive; font-size: 24px; color: var(--accent); line-height: 1; display: block; text-transform: none; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 700; font-family: "FangSong","STFangsong","Songti SC",serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .word, .phonetic, .sentence-en, .tool-input, .tool-textarea, .tool-token, .sound-btn, .accent-toggle button {
+      font-family: var(--font-en);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .accent-toggle { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: rgba(255,255,255,0.55); border-radius: 999px; padding: 4px 5px; flex-shrink: 0; }
+    .accent-toggle button { border: none; background: transparent; padding: 5px 10px; border-radius: 999px; font-family: inherit; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.18s; white-space: nowrap; }
+    .accent-toggle button.active { background: var(--text); color: white; }
+    .auth-pill-btn { border: 1px solid var(--line); background: rgba(255,255,255,0.7); color: var(--text); border-radius: 999px; padding: 10px 14px; font-family: var(--font-en); font-size: 13px; cursor: pointer; white-space: nowrap; transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .auth-pill-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 18px rgba(100,80,55,0.08); background: white; }
+    .paper { background: linear-gradient(180deg, var(--paper), var(--paper-2)); border: 1px solid rgba(220,208,193,0.95); border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(255,255,255,0.35), transparent 28%), radial-gradient(circle at top left, rgba(255,255,255,0.7), transparent 28%); opacity: 0.7; }
+    .paper::before {
+      content: ""; position: absolute; inset: auto 7% -24px; height: 34px; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(108,84,59,0.18), rgba(108,84,59,0));
+      filter: blur(10px); opacity: 0.7;
+    }
+    .screen { padding: 24px; }
+    .screen.hidden { display: none; }
+    .hero { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; margin-bottom: 18px; }
+    .hero-card, .side-card { padding: 24px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.4); transition: transform 0.32s cubic-bezier(.2,.8,.2,1), box-shadow 0.32s ease, background 0.28s ease, border-color 0.28s ease; transform-origin: center top; animation: paperFloat 5.8s ease-in-out infinite; }
+    .hero-card:hover, .side-card:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: var(--soft-shadow); background: rgba(255,255,255,0.64); border-color: #dbc9b4; }
+    .eyebrow { font-family: "Caveat", cursive; color: var(--accent); font-size: 30px; margin-bottom: 8px; line-height: 1; }
+    .hero h2 { margin: 0 0 10px; font-size: 34px; line-height: 1.1; }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.75; font-size: 15px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .tag { padding: 8px 12px; background: #f9f2e8; border: 1px dashed #dbcab6; border-radius: 999px; font-size: 13px; color: #826a55; transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease; }
+    .tag:hover { transform: translateY(-2px); background: #fff7ef; border-color: #d3bea6; }
+    .section-title { font-size: 14px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 24px 0 14px; }
+    .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .category-card { border: 1px solid var(--line); border-radius: 22px; padding: 22px; background: rgba(255,255,255,0.48); cursor: pointer; transition: transform 0.28s cubic-bezier(.2,.8,.2,1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease; position: relative; overflow: hidden; }
+    .category-card::after, .tool-card::after, .difficulty-card::after, .group-card::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.38) 48%, transparent 72%);
+      transform: translateX(-130%); transition: transform 0.7s ease;
+    }
+    .category-card:hover { transform: translateY(var(--hover-y)) scale(1.01); box-shadow: var(--lift-shadow); background: rgba(255,255,255,0.8); border-color: #d9c5ad; }
+    .category-card:hover::after, .tool-card:hover::after, .difficulty-card:hover::after, .group-card:hover::after { transform: translateX(130%); }
+    .category-card h3 { margin: 10px 0 8px; font-size: 26px; }
+    .category-card p { margin: 0 0 16px; color: var(--muted); line-height: 1.65; font-size: 14px; }
+    .category-search-card { cursor: default; }
+    .category-search-card:hover { transform: translateY(var(--hover-y)); }
+    .category-search-card .search-header-row { align-items: flex-start; }
+    .category-search-card .search-row { grid-template-columns: 1fr auto; margin-top: 10px; }
+    .category-search-card .tool-result { margin-top: 12px; }
+    .tool-panel { margin-top: 18px; padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: rgba(255,255,255,0.44); transition: box-shadow 0.28s ease, transform 0.28s ease; }
+    .tool-panel:hover { transform: translateY(-2px); box-shadow: var(--soft-shadow); }
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tool-card { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: rgba(255,255,255,0.6); position: relative; overflow: hidden; transition: transform 0.28s cubic-bezier(.2,.8,.2,1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease; }
+    .tool-card:hover { transform: translateY(-5px); box-shadow: var(--soft-shadow); background: rgba(255,255,255,0.86); border-color: #d9c6b2; }
+    .search-panel { margin: 6px 0 18px; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.46); }
+    .search-panel .tool-card { padding: 16px; }
+    .auth-panel { margin: 0 0 18px; padding: 18px; border-radius: 22px; border: 1px solid var(--line); background: rgba(255,255,255,0.5); }
+    .auth-panel-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .auth-panel-title { margin: 0; font-size: 18px; font-family: var(--font-en); }
+    .auth-panel-copy { margin: 6px 0 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .auth-user-row { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #dfcfbc; flex-wrap: wrap; }
+    .auth-user-meta { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .auth-avatar { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; background: #e9d3c0; color: #654a32; font-family: var(--font-en); font-weight: 700; border: 1px solid #dcc4af; flex: 0 0 auto; }
+    .auth-email-text { min-width: 0; font-family: var(--font-en); font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .auth-user-note { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .auth-inline-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .auth-link-btn { border: none; background: transparent; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
+    .auth-link-btn:hover { text-decoration: underline; }
+    .auth-modal-overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(47,42,36,0.38); backdrop-filter: blur(6px); z-index: 120; }
+    .auth-modal-overlay.hidden { display: none; }
+    .auth-dialog { width: min(100%, 460px); border-radius: 28px; border: 1px solid rgba(220,208,193,0.95); background: linear-gradient(180deg, var(--paper), var(--paper-2)); box-shadow: 0 28px 60px rgba(47,42,36,0.18); padding: 24px; position: relative; }
+    .auth-dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .auth-dialog h2 { margin: 0; font-size: 26px; }
+    .auth-dialog p { margin: 6px 0 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .auth-close { border: none; background: rgba(255,255,255,0.75); width: 36px; height: 36px; border-radius: 999px; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tab { flex: 1; border: 1px solid #e4d5c4; background: rgba(255,255,255,0.75); color: var(--muted); border-radius: 999px; padding: 11px 14px; font: inherit; cursor: pointer; transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease; }
+    .auth-tab.active { background: var(--text); color: white; border-color: var(--text); }
+    .auth-form { display: grid; gap: 12px; }
+    .auth-form label { font-family: var(--font-en); font-size: 13px; color: var(--muted); }
+    .auth-form input { width: 100%; border: 1px solid #e4d5c4; border-radius: 16px; padding: 13px 14px; font: inherit; color: var(--text); background: rgba(255,255,255,0.92); transition: border-color 0.24s ease, box-shadow 0.24s ease; }
+    .auth-form input:focus { outline: none; border-color: #d8b396; box-shadow: 0 0 0 4px rgba(221,141,98,0.12); }
+    .auth-helper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: -2px; }
+    .auth-helper-copy { color: var(--muted); font-size: 13px; }
+    .auth-message { min-height: 22px; font-size: 14px; color: var(--muted); }
+    .auth-message.error { color: #9d5a42; }
+    .auth-message.success { color: var(--accent-2); }
+    .auth-submit { border: none; background: var(--text); color: white; padding: 14px 18px; border-radius: 16px; font: inherit; cursor: pointer; box-shadow: 0 10px 24px rgba(47,42,36,0.14); }
+    .auth-submit:disabled { opacity: 0.7; cursor: wait; }
+    .app-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px); min-width: 160px; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 999px; border: 1px solid #dcc4af; background: rgba(255,250,242,0.98); color: var(--text); box-shadow: 0 16px 30px rgba(47,42,36,0.14); font-family: var(--font-en); font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; z-index: 140; }
+    .app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .home-footer {
+      margin-top: 22px;
+      padding: 24px 20px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.4);
+      text-align: center;
+    }
+    .home-footer-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .home-footer-title small {
+      display: block;
+      margin-top: 4px;
+      font-family: "Caveat", cursive;
+      font-size: 24px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .home-footer-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+      font-family: var(--font-en);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .home-footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .home-footer-links span {
+      color: #b3a79a;
+    }
+    .home-footer-legal {
+      margin-top: 12px;
+      color: var(--muted);
+      font-family: var(--font-en);
+      font-size: 14px;
+    }
+    .search-card-title { margin: 0 0 6px; font-size: 18px; font-family: var(--font-en); }
+    .search-card-subtitle { margin: 0 0 12px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+    .search-header-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; }
+    .search-compact-btn { min-width: 108px; padding: 13px 18px; }
+    .mywords-toggle { min-width: auto; padding: 10px 14px; font-size: 14px; }
+    .mywords-screen-card { padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.48); }
+    .mywords-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .mywords-title { margin: 0; font-size: 16px; font-family: var(--font-en); }
+    .mywords-list { display: grid; gap: 10px; }
+    .mywords-item { padding: 12px; border-radius: 14px; background: #f9f3ea; border: 1px dashed #deccb8; }
+    .mywords-item-top { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    .mywords-word { margin: 0; font-size: 18px; font-family: var(--font-en); }
+    .mywords-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .mywords-def { margin-top: 8px; line-height: 1.65; font-size: 14px; }
+    .mywords-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .mini-secondary { padding: 8px 12px; border-radius: 12px; font-size: 13px; min-width: auto; }
+    .empty-mywords { color: var(--muted); font-size: 14px; }
+    .mode-label { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; padding: 6px 10px; border-radius: 999px; background: #f5ecdf; border: 1px solid #e4d5c4; color: #6a5a4b; font-size: 12px; font-family: var(--font-en); letter-spacing: 0.02em; }
+    .result-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .result-word-title { margin: 0; font-size: 28px; font-family: var(--font-en); line-height: 1.1; }
+    .result-subline { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+    .result-section { margin-top: 10px; }
+    .result-section strong { display: inline-block; margin-bottom: 4px; }
+    .definition-list { margin: 6px 0 0; padding-left: 18px; }
+    .definition-list li { margin-bottom: 6px; line-height: 1.65; }
+    .synonym-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .mini-audio-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.78); cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease; }
+    .mini-audio-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 18px rgba(100,80,55,0.08); background: white; }
+    .save-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .save-msg { font-size: 13px; color: var(--accent-2); }
+    .tool-card h3 { margin: 0 0 10px; font-size: 20px; }
+    .tool-card p { margin: 0 0 12px; color: var(--muted); line-height: 1.65; font-size: 14px; }
+    .tool-input, .tool-textarea { width: 100%; border: 1px solid #e4d5c4; border-radius: 16px; padding: 13px 14px; font: inherit; color: var(--text); background: rgba(255,255,255,0.9); transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease; }
+    .tool-input:focus, .tool-textarea:focus { outline: none; border-color: #d8b396; box-shadow: 0 0 0 4px rgba(221,141,98,0.12); transform: translateY(-1px); }
+    .tool-textarea { min-height: 116px; resize: vertical; }
+    .tool-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .tool-result { margin-top: 14px; padding: 16px; border-radius: 16px; background: #f9f3ea; border: 1px dashed #deccb8; min-height: 78px; transition: transform 0.26s ease, box-shadow 0.26s ease, border-color 0.26s ease; animation: cardReveal 0.4s ease; }
+    .tool-card:hover .tool-result { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(112,89,62,0.06); border-color: #d8c0a7; }
+    .tool-result.empty { color: var(--muted); }
+    .tool-result h4 { margin: 0 0 8px; font-size: 18px; }
+    .tool-result p { margin: 0 0 8px; line-height: 1.7; }
+    .tool-meta { color: var(--muted); font-size: 13px; }
+    .tool-token-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tool-token { padding: 7px 10px; border-radius: 999px; background: #f5ecdf; border: 1px solid #e4d5c4; font-size: 13px; color: #5e5348; }
+    .badge { display: inline-block; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge-daily { background: rgba(111,143,123,0.12); color: var(--accent-2); }
+    .badge-ielts { background: rgba(221,141,98,0.12); color: var(--accent); }
+    .badge-core { background: rgba(108,132,162,0.14); color: #4f6f91; }
+    .difficulty-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .difficulty-card { border: 1px solid var(--line); border-radius: 22px; padding: 20px; background: rgba(255,255,255,0.48); cursor: pointer; transition: transform 0.28s cubic-bezier(.2,.8,.2,1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease; position: relative; overflow: hidden; }
+    .difficulty-card:hover { transform: translateY(var(--hover-y)) scale(1.01); box-shadow: var(--lift-shadow); background: rgba(255,255,255,0.82); border-color: #d9c5ad; }
+    .difficulty-card h3 { margin: 8px 0 6px; font-size: 22px; }
+    .difficulty-card p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+    .back-btn { border: 1px solid var(--line); background: rgba(255,255,255,0.6); color: var(--text); border-radius: 999px; padding: 10px 14px; font-family: inherit; font-size: 14px; cursor: pointer; transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease; }
+    .back-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(100,80,55,0.08); background: rgba(255,255,255,0.9); }
+    .group-picker-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .group-picker-header h2 { margin: 0; font-size: 26px; }
+    .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 14px; }
+    .group-card { border: 1px solid var(--line); border-radius: 20px; padding: 20px; background: rgba(255,255,255,0.52); cursor: pointer; transition: transform 0.28s cubic-bezier(.2,.8,.2,1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease; text-align: center; position: relative; overflow: hidden; }
+    .group-card:hover { transform: translateY(var(--hover-y)) rotate(-0.25deg); box-shadow: var(--soft-shadow); background: white; border-color: #d8c1a9; }
+    .group-card .gnum { font-family: "Caveat", cursive; font-size: 36px; color: var(--accent); line-height: 1; }
+    .group-card .glabel { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .group-card .gprev { margin-top: 10px; font-size: 12px; color: #b0a090; line-height: 1.6; }
+    .group-card .secondary { margin-top: 12px; background: #f5ecdf; color: #5e5348; padding: 9px 14px; border-radius: 14px; border: 1px solid #e4d5c4; font-family: inherit; font-size: 13px; cursor: pointer; width: 100%; }
+    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .progress-area { flex: 1; min-width: 200px; }
+    .progress-wrap { height: 12px; background: #efe6d9; border-radius: 999px; overflow: hidden; border: 1px solid #e2d5c5; margin-bottom: 6px; position: relative; }
+    .progress-wrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: progressSheen 2.6s linear infinite; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #e7ae87, #dd8d62); border-radius: 999px; transition: width 0.42s cubic-bezier(.2,.8,.2,1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .pill { padding: 9px 13px; border: 1px solid var(--line); background: rgba(255,255,255,0.45); border-radius: 999px; font-size: 13px; color: var(--muted); transition: transform 0.24s ease, box-shadow 0.24s ease; }
+    .pill:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(100,80,55,0.08); }
+    .card { padding: 28px; animation: cardReveal 0.42s cubic-bezier(.2,.8,.2,1); }
+    .step-label { font-family: "Caveat", cursive; font-size: 28px; color: var(--accent); margin-bottom: 10px; animation: stepPulse 2.8s ease-in-out infinite; transform-origin: left center; }
+    .word-header { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
+    .word { font-size: clamp(34px,7vw,60px); line-height: 1; margin: 0 0 8px; letter-spacing: -0.03em; }
+    .phonetic { font-size: 16px; color: var(--muted); margin-bottom: 10px; }
+    .meaning { font-size: 18px; margin-bottom: 20px; }
+    .level-chip { padding: 8px 12px; border-radius: 999px; background: #f8eee2; color: #8b6c52; border: 1px solid #e6d4c0; font-size: 13px; white-space: nowrap; }
+    .sound-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .sound-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.7); font-family: inherit; font-size: 13px; color: var(--text); cursor: pointer; transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease, border-color 0.24s ease; }
+    .sound-btn:hover { background: white; transform: translateY(-2px); box-shadow: 0 10px 18px rgba(100,80,55,0.08); border-color: #dac3aa; }
+    .sound-btn.playing { background: #f7ede2; border-color: var(--accent); color: var(--accent); }
+    .sentence-box { padding: 18px; border-radius: 18px; background: #f9f3ea; border: 1px dashed #deccb8; }
+    .sentence-en { line-height: 1.9; font-size: 17px; color: #433b33; }
+    .sentence-cn { margin-top: 10px; color: #7d746b; line-height: 1.8; font-size: 15px; }
+    .highlight { color: var(--accent); font-weight: 700; background: rgba(221,141,98,0.1); padding: 2px 6px; border-radius: 8px; }
+    .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .primary { background: var(--text); color: white; padding: 14px 18px; border-radius: 16px; font-family: inherit; font-size: 15px; min-width: 132px; border: none; cursor: pointer; box-shadow: 0 8px 20px rgba(47,42,36,0.12); transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease, background 0.22s ease; }
+    .primary:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(47,42,36,0.18); filter: brightness(1.03); }
+    .primary:active, .secondary:active, .back-btn:active, .sound-btn:active, .option:active { transform: translateY(0) scale(0.985); }
+    .secondary { background: #f5ecdf; color: #5e5348; padding: 14px 18px; border-radius: 16px; border: 1px solid #e4d5c4; font-family: inherit; font-size: 15px; cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease; }
+    .secondary:hover { transform: translateY(-2px); box-shadow: 0 12px 22px rgba(100,80,55,0.08); background: #fbf3e8; border-color: #dcc8b2; }
+    .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .option { text-align: left; padding: 16px; border-radius: 18px; background: rgba(255,255,255,0.68); border: 1px solid var(--line); font-size: 15px; font-family: inherit; color: var(--text); cursor: pointer; transition: transform 0.24s ease, background 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease; position: relative; overflow: hidden; }
+    .option:hover { transform: translateY(-3px); background: white; box-shadow: 0 12px 22px rgba(100,80,55,0.09); border-color: #d7c2aa; }
+    .option.correct { background: rgba(111,143,123,0.12); border-color: rgba(111,143,123,0.4); color: #365345; }
+    .option.wrong { background: rgba(221,141,98,0.12); border-color: rgba(221,141,98,0.4); color: #8d583d; }
+    .feedback { margin-top: 18px; min-height: 26px; color: var(--muted); font-size: 14px; }
+    .review-note { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .result-card { text-align: center; padding: 40px 24px; }
+    .score { display: inline-block; margin-bottom: 18px; padding: 10px 16px; border-radius: 999px; background: #f7eee3; border: 1px solid #e6d5c2; color: #7a634f; font-weight: 700; }
+    .result-card h2 { margin: 0 0 10px; font-size: 42px; }
+    .result-card p { margin: 0 auto 22px; max-width: 32em; color: var(--muted); line-height: 1.8; }
+    .mini-note { margin-top: 10px; font-family: "Caveat", cursive; font-size: 24px; color: var(--accent); }
+    .group-done { position: absolute; top: 10px; right: 12px; font-size: 18px; }
+    .result-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+    .recall-blur { filter: blur(6px); user-select: none; pointer-events: none; }
+    @keyframes paperFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-0.25deg); }
+    }
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes stepPulse {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.96; }
+      50% { transform: translateY(-1px) scale(1.02); opacity: 1; }
+    }
+    @keyframes progressSheen {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(110%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 900px) { .difficulty-grid { grid-template-columns: 1fr 1fr; } .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .difficulty-grid, .quiz-grid, .category-grid, .tool-grid { grid-template-columns: 1fr; } .screen { padding: 16px; } .card { padding: 18px; } .hero h2 { font-size: 26px; } .search-row { grid-template-columns: 1fr; } .search-compact-btn, .mywords-toggle, .auth-submit { width: 100%; } .search-panel, .auth-panel { padding: 14px; } .result-word-title { font-size: 24px; } .search-header-row, .auth-panel-head, .auth-helper-row { flex-direction: column; } .topbar { flex-wrap: wrap; } .topbar-actions { width: 100%; justify-content: space-between; } .accent-toggle, .auth-pill-btn { width: 100%; justify-content: center; } .auth-tabs { flex-direction: column; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <button class="brand" type="button" onclick="goHome()" aria-label="返回首页">
+      <h1>小词本</h1>
+      <small>little word note</small>
+    </button>
+    <div class="topbar-actions">
+      <div class="accent-toggle">
+        <button id="btnGB" class="active" onclick="setAccent('en-GB')">🇬🇧 英音</button>
+        <button id="btnUS" onclick="setAccent('en-US')">🇺🇸 美音</button>
+      </div>
+      <button class="auth-pill-btn" id="authTopbarBtn" type="button" onclick="openEmailAuth('login')">邮箱登录</button>
+    </div>
+  </div>
+
+  <!-- Screen 1: Home -->
+  <section class="paper screen" id="screenHome">
+    <div class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">Learn gently</div>
+        <h2>把单词，装进小词本。</h2>
+        <p>先选类别，再按难度选组。5 个一组学完后立刻复习，慢慢积累不费力。</p>
+        <div class="tag-row">
+          <span class="tag">日常用词</span>
+          <span class="tag">雅思词汇</span>
+          <span class="tag">核心词汇</span>
+          <span class="tag">英音 / 美音</span>
+          <span class="tag">慢速发音</span>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="eyebrow" style="color:#6f8f7b;">Flow</div>
+        <p>单词 → 例句 → 选择题 → 5词复习 → 下一组</p>
+        <div class="tag-row">
+          <span class="tag">中文翻译</span>
+          <span class="tag">自由选组</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Choose a category</div>
+    <div class="category-grid">
+      <div class="category-card" onclick="showDifficultyPicker('daily')">
+        <span class="badge badge-daily">Daily Words</span>
+        <h3>日常用词</h3>
+        <p>生活交流、日常阅读、常见表达。按难度分组，从非常简单开始慢慢进阶。</p>
+        <button class="secondary">选难度 →</button>
+      </div>
+      <div class="category-card" onclick="showDifficultyPicker('ielts')">
+        <span class="badge badge-ielts">IELTS Vocabulary</span>
+        <h3>雅思词汇</h3>
+        <p>雅思写作、阅读、口语高频词。按难度分组，适合系统备考和提升学术词汇。</p>
+        <button class="secondary">选难度 →</button>
+      </div>
+      <div class="category-card" onclick="showDifficultyPicker('core')">
+        <span class="badge badge-core">Core Vocabulary</span>
+        <h3>核心词汇</h3>
+        <p>高频动词、常用名词、形容词和连接词。和 App 版保持一致，适合打基础和快速复习。</p>
+        <button class="secondary">选类别 →</button>
+      </div>
+      <div class="category-card category-search-card">
+        <div class="search-header-row">
+          <div>
+            <span class="badge badge-core">Translate</span>
+            <h3 class="search-card-title">查词与翻译</h3>
+            <p class="search-card-subtitle">查英文单词释义，也可以翻译中英文句子</p>
+          </div>
+          <button class="secondary mywords-toggle" id="myWordsToggleBtn" onclick="showMyWordsScreen()">我的单词</button>
+        </div>
+        <div class="search-row">
+          <input id="globalSearchInput" class="tool-input" type="text" placeholder="输入单词或句子" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleSearch();}" />
+          <button class="primary search-compact-btn" onclick="handleSearch()">查询</button>
+        </div>
+        <div id="globalSearchResult" class="tool-result empty">请输入单词或句子。</div>
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-panel-head">
+        <div>
+          <h3 class="auth-panel-title">账号同步</h3>
+          <p class="auth-panel-copy" id="authStatusText">登录后可以把“我的单词”和学习进度同步到同一个账号。</p>
+        </div>
+        <div class="auth-inline-actions">
+          <button class="secondary mini-secondary" id="authPrimaryBtn" type="button" onclick="openEmailAuth('login')">邮箱登录</button>
+          <button class="secondary mini-secondary" type="button" onclick="openEmailAuth('signup')">邮箱注册</button>
+        </div>
+      </div>
+      <div class="auth-user-row" id="authUserRow">
+        <div class="auth-user-meta">
+          <div class="auth-avatar" id="authAvatar">W</div>
+          <div style="min-width:0;">
+            <div class="auth-email-text" id="authEmailText"></div>
+            <div class="auth-user-note">当前账号的收藏和进度会自动同步。</div>
+          </div>
+        </div>
+        <div class="auth-inline-actions">
+          <button class="secondary mini-secondary" type="button" onclick="openEmailAuth('login')">切换账号</button>
+          <button class="secondary mini-secondary" id="authLogoutBtn" type="button" onclick="logoutEmailAuth()">退出</button>
+        </div>
+      </div>
+    </div>
+    <footer class="home-footer">
+      <p class="home-footer-title">小词本<small>Little Word Note</small></p>
+      <div class="home-footer-links">
+        <a href="./contact/index.html">Contact</a>
+        <span>·</span>
+        <a href="./privacy/index.html">Privacy Policy</a>
+        <span>·</span>
+        <a href="./terms/index.html">Terms of Use</a>
+      </div>
+      <div class="home-footer-legal">© 2026 Little Word Note. All rights reserved.</div>
+    </footer>
+  </section>
+
+  <!-- Screen 2: Difficulty Picker -->
+  <section class="paper screen hidden" id="screenDifficulty">
+    <div class="group-picker-header">
+      <button class="back-btn" onclick="goHome()">← 返回</button>
+      <div>
+        <div class="eyebrow" id="diffEyebrow">日常用词</div>
+        <h2>选择难度</h2>
+      </div>
+    </div>
+    <div class="difficulty-grid" id="difficultyGrid"></div>
+  </section>
+
+  <!-- Screen 3: Group Picker -->
+  <section class="paper screen hidden" id="screenGroupPicker">
+    <div class="group-picker-header">
+      <button class="back-btn" onclick="backToDifficulty()">← 返回</button>
+      <div>
+        <div class="eyebrow" id="pickerEyebrow">非常简单</div>
+        <h2 id="pickerTitle">选择从哪组开始</h2>
+      </div>
+    </div>
+    <div class="groups-grid" id="groupsGrid"></div>
+  </section>
+
+  <!-- Screen 4: Lesson -->
+  <section class="paper screen hidden" id="screenLesson">
+    <div class="lesson-top">
+      <button class="back-btn" onclick="backToGroupPicker()">← 选组</button>
+      <div class="progress-area">
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-labels">
+          <span id="groupText">第 1 组</span>
+          <span id="wordText">1 / 5</span>
+        </div>
+      </div>
+      <div class="pill" id="modeText">学习模式</div>
+    </div>
+    <div class="card" id="lessonCard"></div>
+  </section>
+
+  <!-- Screen 5: Result -->
+  <section class="paper screen hidden" id="screenResult">
+    <div class="result-card">
+      <div class="score" id="finalScore">Score: 0</div>
+      <h2>完成啦 🎉</h2>
+      <p id="resultText">完成了这一组练习。</p>
+      <div class="result-actions" id="resultActions"></div>
+      <div class="mini-note">small steps count ✿</div>
+    </div>
+  </section>
+
+  <!-- Screen 6: My Words -->
+  <section class="paper screen hidden" id="screenMyWords">
+    <div class="group-picker-header">
+      <button class="back-btn" onclick="goHome()">← 返回</button>
+      <div>
+        <div class="eyebrow">我的单词</div>
+        <h2>我的单词</h2>
+      </div>
+    </div>
+    <div class="mywords-screen-card">
+      <div class="mywords-head">
+        <h4 class="mywords-title">我的单词</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="secondary mini-secondary" onclick="startMyWordsLesson()">练习单词 →</button>
+          <button class="secondary mini-secondary" onclick="clearSavedWords()">Clear All</button>
+        </div>
+      </div>
+      <div id="myWordsList" class="mywords-list"></div>
+    </div>
+  </section>
+</div>
+
+<div id="emailAuthModal" class="auth-modal-overlay hidden">
+  <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="emailAuthTitle">
+    <div class="auth-dialog-head">
+      <div>
+        <h2 id="emailAuthTitle">邮箱登录</h2>
+        <p id="emailAuthCopy">用邮箱进入你的小词本。</p>
+      </div>
+      <button class="auth-close" type="button" id="authCloseBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" type="button" data-auth-tab="login">登录</button>
+      <button class="auth-tab" type="button" data-auth-tab="signup">注册</button>
+    </div>
+    <form class="auth-form" id="emailAuthForm">
+      <div id="emailAuthEmailWrap">
+        <label for="emailAuthEmail">邮箱</label>
+        <input id="emailAuthEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+      </div>
+      <div>
+        <label for="emailAuthPassword" id="emailAuthPasswordLabel">密码</label>
+        <input id="emailAuthPassword" type="password" autocomplete="current-password" placeholder="至少 8 位" required minlength="8" />
+      </div>
+      <div class="auth-helper-row">
+        <span class="auth-helper-copy" id="authHelperCopy">登录后可以同步收藏和进度。</span>
+        <button class="auth-link-btn" id="authForgotBtn" type="button">忘记密码？</button>
+      </div>
+      <div class="auth-message" id="emailAuthMessage"></div>
+      <button class="auth-submit" id="emailAuthSubmit" type="submit">登录</button>
+    </form>
+  </div>
+</div>
+<div id="appToast" class="app-toast" aria-live="polite"></div>
+
+<script src="./words-app-data.js"></script>
+<script src="./core-vocabulary-data.js"></script>
+<script src="./ielts-hierarchy-data.js"></script>
+<script>
+  let currentAccent = "en-GB";
+  let voices = [];
+  let currentCategory = "daily";
+  let currentLevel = "very-easy";
+  let lessonWords = [];
+  let groups = [];
+  let groupMeta = [];
+  let currentGroupIndex = 0;
+  let currentWordIndex = 0;
+  let currentStep = 0;
+  let score = 0;
+  let mode = "learn";
+  let reviewIndex = 0;
+  let currentScene = "";
+  const steps = ["word","sentence","quiz"];
+  let allWordEntries = [];
+  let latestSearchWord = null;
+  const SAVED_WORDS_KEY = "wordnote_saved_words";
+  const PROGRESS_KEY = "wordnote_progress";
+  const SUPABASE_STATE_TABLE = "wordnote_user_data";
+  const SUPABASE_URL = "https://olswqiingmswwpzcdisq.supabase.co";
+  const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sc3dxaWluZ21zd3dwemNkaXNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxMTEzNzUsImV4cCI6MjA5MjY4NzM3NX0.9vcaJVw1_m6puysIpGTjGzxdlTAHutBu0DFk2gjf33g";
+  let wrongWords = [];
+  let wrongWordsIndex = 0;
+  let reviewRevealed = false;
+  let authMode = "login";
+  let currentUser = null;
+  let authSubscription = null;
+  let supabaseClientPromise = null;
+  let cloudSyncEnabled = true;
+  let syncTimer = null;
+  let lastSyncedSnapshot = "";
+  let isHydratingCloudState = false;
+  let toastTimer = null;
+
+  function getSceneConfig(category) {
+    if (category === 'daily') return DAILY_SCENES;
+    if (category === 'ielts') return IELTS_SCENES;
+    if (category === 'core') return CORE_SCENES;
+    return null;
+  }
+
+  function buildWordIndex() {
+    allWordEntries = Object.entries(ALL_WORDS).flatMap(([category, items]) =>
+      items.map(item => ({ ...item, category }))
+    );
+  }
+
+  function normalizeText(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^\w\s']/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeEmail(email) {
+    return String(email || "").trim().replace(/\s+/g, "").toLowerCase();
+  }
+
+  function getStorageKey(baseKey) {
+    return currentUser?.id ? `${baseKey}:${currentUser.id}` : baseKey;
+  }
+
+  function readStoredJSON(baseKey, fallback) {
+    try {
+      const raw = localStorage.getItem(getStorageKey(baseKey));
+      const parsed = raw ? JSON.parse(raw) : fallback;
+      return parsed == null ? fallback : parsed;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeStoredJSON(baseKey, value) {
+    localStorage.setItem(getStorageKey(baseKey), JSON.stringify(value));
+    if (currentUser?.id && !isHydratingCloudState) queueCloudSync();
+  }
+
+  function getGuestState() {
+    return {
+      saved_words: readBaseStoredJSON(SAVED_WORDS_KEY, []),
+      progress: readBaseStoredJSON(PROGRESS_KEY, {})
+    };
+  }
+
+  function readBaseStoredJSON(baseKey, fallback) {
+    try {
+      const raw = localStorage.getItem(baseKey);
+      const parsed = raw ? JSON.parse(raw) : fallback;
+      return parsed == null ? fallback : parsed;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function mergeWordLists(primary, secondary) {
+    const merged = new Map();
+    [...(Array.isArray(primary) ? primary : []), ...(Array.isArray(secondary) ? secondary : [])].forEach((item) => {
+      if (!item?.word) return;
+      merged.set(normalizeText(item.word), item);
+    });
+    return Array.from(merged.values());
+  }
+
+  function mergeProgressMaps(primary, secondary) {
+    const output = {};
+    [primary, secondary].forEach((source) => {
+      if (!source || typeof source !== "object" || Array.isArray(source)) return;
+      Object.entries(source).forEach(([key, groupsForKey]) => {
+        const current = Array.isArray(output[key]) ? output[key] : [];
+        const incoming = Array.isArray(groupsForKey) ? groupsForKey : [];
+        output[key] = [...new Set([...current, ...incoming])].sort((a, b) => a - b);
+      });
+    });
+    return output;
+  }
+
+  function getLocalUserState() {
+    return {
+      saved_words: getSavedWords(),
+      progress: getStoredProgress()
+    };
+  }
+
+  function applyUserStateToLocalCache(state) {
+    isHydratingCloudState = true;
+    try {
+      localStorage.setItem(getStorageKey(SAVED_WORDS_KEY), JSON.stringify(Array.isArray(state.saved_words) ? state.saved_words : []));
+      localStorage.setItem(getStorageKey(PROGRESS_KEY), JSON.stringify(state.progress && typeof state.progress === "object" && !Array.isArray(state.progress) ? state.progress : {}));
+    } finally {
+      isHydratingCloudState = false;
+    }
+  }
+
+  function getStateSnapshot(state) {
+    return JSON.stringify({
+      saved_words: Array.isArray(state?.saved_words) ? state.saved_words : [],
+      progress: state?.progress && typeof state.progress === "object" && !Array.isArray(state.progress) ? state.progress : {}
+    });
+  }
+
+  async function getSupabaseClient() {
+    if (window._supabaseClient) return window._supabaseClient;
+    if (!supabaseClientPromise) {
+      supabaseClientPromise = new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+        script.onload = () => {
+          try {
+            window._supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+            window.supabase = window._supabaseClient;
+            resolve(window._supabaseClient);
+          } catch (error) {
+            console.error("Supabase createClient failed", error);
+            resolve(null);
+          }
+        };
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+      });
+    }
+    return supabaseClientPromise;
+  }
+
+  async function pushCloudState(stateOverride = null) {
+    if (!cloudSyncEnabled || !currentUser?.id) return;
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const state = stateOverride || getLocalUserState();
+    const snapshot = getStateSnapshot(state);
+    if (snapshot === lastSyncedSnapshot) return;
+    const { error } = await supabase.from(SUPABASE_STATE_TABLE).upsert({
+      user_id: currentUser.id,
+      saved_words: state.saved_words,
+      progress: state.progress,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) {
+      console.warn("Supabase state sync failed", error);
+      return;
+    }
+    lastSyncedSnapshot = snapshot;
+  }
+
+  function queueCloudSync() {
+    if (!cloudSyncEnabled || !currentUser?.id || isHydratingCloudState) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      pushCloudState();
+    }, 300);
+  }
+
+  async function hydrateUserStateFromCloud() {
+    if (!cloudSyncEnabled || !currentUser?.id) return;
+    const supabase = await getSupabaseClient();
+    if (!supabase) return;
+    const guestState = getGuestState();
+    const currentState = getLocalUserState();
+    const { data, error } = await supabase
+      .from(SUPABASE_STATE_TABLE)
+      .select("saved_words, progress, updated_at")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if (error) {
+      console.warn("Supabase state load failed", error);
+      return;
+    }
+    const mergedState = {
+      saved_words: mergeWordLists(currentState.saved_words, mergeWordLists(guestState.saved_words, data?.saved_words || [])),
+      progress: mergeProgressMaps(currentState.progress, mergeProgressMaps(guestState.progress, data?.progress || {}))
+    };
+    applyUserStateToLocalCache(mergedState);
+    lastSyncedSnapshot = getStateSnapshot(mergedState);
+    if (!data) {
+      await pushCloudState(mergedState);
+    } else {
+      queueCloudSync();
+    }
+  }
+
+  async function loadAuthSession() {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      currentUser = null;
+      renderAuthState();
+      return;
+    }
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      console.warn(error);
+      currentUser = null;
+    } else {
+      currentUser = data.session?.user || null;
+    }
+    if (currentUser?.id) {
+      await hydrateUserStateFromCloud();
+    } else {
+      lastSyncedSnapshot = "";
+    }
+    renderAuthState();
+  }
+
+  async function initSupabaseAuth() {
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      renderAuthState();
+      return;
+    }
+    await loadAuthSession();
+    if (authSubscription) authSubscription.unsubscribe();
+    const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
+      currentUser = session?.user || null;
+      if (event === "PASSWORD_RECOVERY") {
+        openEmailAuth("reset");
+        setAuthMessage("请输入新密码。", "success");
+      }
+      if (currentUser?.id) {
+        await hydrateUserStateFromCloud();
+      } else {
+        lastSyncedSnapshot = "";
+      }
+      renderAuthState();
+      renderMyWordsList();
+    });
+    authSubscription = data.subscription;
+    if (window.location.hash.includes("type=recovery")) {
+      openEmailAuth("reset");
+      setAuthMessage("请设置一个新密码。", "success");
+    }
+  }
+
+  function getAuthErrorMessage(error, mode) {
+    const message = String(error?.message || "").toLowerCase();
+    if (message.includes("invalid login credentials")) return "邮箱或密码不正确。";
+    if (message.includes("email not confirmed")) return "邮箱还没有验证，请先检查邮箱。";
+    if (message.includes("already registered") || message.includes("user already registered")) return "这个邮箱已经注册，可以直接登录。";
+    if (message.includes("invalid email")) return "请输入正确的邮箱。";
+    if (message.includes("password should be") || message.includes("weak password")) return "密码太弱，请至少使用 8 位并包含更强组合。";
+    if (mode === "reset") return "设置新密码失败，请重新打开邮件里的链接再试。";
+    if (mode === "signup") return "注册失败，请检查邮箱和密码后再试。";
+    return "登录失败，请检查邮箱和密码后再试。";
+  }
+
+  function renderAuthState() {
+    const status = document.getElementById("authStatusText");
+    const primary = document.getElementById("authPrimaryBtn");
+    const topbarBtn = document.getElementById("authTopbarBtn");
+    const row = document.getElementById("authUserRow");
+    const emailText = document.getElementById("authEmailText");
+    const avatar = document.getElementById("authAvatar");
+    if (currentUser?.email) {
+      if (status) status.textContent = "已登录，当前账号会同步“我的单词”和学习进度。";
+      if (primary) primary.textContent = "切换账号";
+      if (topbarBtn) topbarBtn.textContent = currentUser.email;
+      if (row) row.style.display = "flex";
+      if (emailText) emailText.textContent = currentUser.email;
+      if (avatar) avatar.textContent = currentUser.email[0]?.toUpperCase() || "W";
+    } else {
+      if (status) status.textContent = "登录后可以把“我的单词”和学习进度同步到同一个账号。";
+      if (primary) primary.textContent = "邮箱登录";
+      if (topbarBtn) topbarBtn.textContent = "邮箱登录";
+      if (row) row.style.display = "none";
+    }
+  }
+
+  function setAuthMode(mode) {
+    authMode = ["login", "signup", "reset"].includes(mode) ? mode : "login";
+    document.querySelectorAll("[data-auth-tab]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.authTab === authMode);
+    });
+    const tabs = document.getElementById("authTabs");
+    const title = document.getElementById("emailAuthTitle");
+    const copy = document.getElementById("emailAuthCopy");
+    const helper = document.getElementById("authHelperCopy");
+    const submit = document.getElementById("emailAuthSubmit");
+    const password = document.getElementById("emailAuthPassword");
+    const passwordLabel = document.getElementById("emailAuthPasswordLabel");
+    const emailWrap = document.getElementById("emailAuthEmailWrap");
+    const emailInput = document.getElementById("emailAuthEmail");
+    const forgotBtn = document.getElementById("authForgotBtn");
+    const message = document.getElementById("emailAuthMessage");
+    if (tabs) tabs.style.display = authMode === "reset" ? "none" : "flex";
+    if (title) title.textContent = authMode === "signup" ? "邮箱注册" : authMode === "reset" ? "重设密码" : "邮箱登录";
+    if (copy) copy.textContent = authMode === "signup" ? "创建一个简单邮箱账号。" : authMode === "reset" ? "输入新密码后保存。" : "用邮箱进入你的小词本。";
+    if (helper) helper.textContent = authMode === "signup" ? "注册后可以同步收藏和进度。" : authMode === "reset" ? "密码更新后可以直接用新密码登录。" : "登录后可以同步收藏和进度。";
+    if (submit) submit.textContent = authMode === "signup" ? "注册" : authMode === "reset" ? "保存新密码" : "登录";
+    if (password) password.setAttribute("autocomplete", authMode === "signup" || authMode === "reset" ? "new-password" : "current-password");
+    if (passwordLabel) passwordLabel.textContent = authMode === "reset" ? "新密码" : "密码";
+    if (emailWrap) emailWrap.style.display = authMode === "reset" ? "none" : "block";
+    if (emailInput) emailInput.required = authMode !== "reset";
+    if (forgotBtn) forgotBtn.style.display = authMode === "login" ? "inline" : "none";
+    if (message) {
+      message.textContent = "";
+      message.className = "auth-message";
+    }
+  }
+
+  function openEmailAuth(mode = "login") {
+    setAuthMode(mode);
+    const modal = document.getElementById("emailAuthModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    const emailInput = document.getElementById("emailAuthEmail");
+    if (emailInput && currentUser?.email) emailInput.value = currentUser.email;
+    setTimeout(() => {
+      if (authMode === "reset") {
+        document.getElementById("emailAuthPassword")?.focus();
+      } else {
+        emailInput?.focus();
+      }
+    }, 30);
+  }
+
+  function closeEmailAuth() {
+    document.getElementById("emailAuthModal")?.classList.add("hidden");
+  }
+
+  function setAuthMessage(text, type = "") {
+    const message = document.getElementById("emailAuthMessage");
+    if (!message) return;
+    message.textContent = text;
+    message.className = `auth-message ${type}`.trim();
+  }
+
+  function showAppToast(text) {
+    const toast = document.getElementById("appToast");
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 1800);
+  }
+
+  async function sendPasswordReset() {
+    const email = normalizeEmail(document.getElementById("emailAuthEmail")?.value || "");
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      setAuthMessage("Supabase 当前不可用，请稍后再试。", "error");
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthMessage("请先输入正确的邮箱。", "error");
+      return;
+    }
+    const redirectTo = window.location.href.split("#")[0];
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) {
+      setAuthMessage("重置邮件发送失败，请稍后再试。", "error");
+      return;
+    }
+    setAuthMessage("重置邮件已发送，请打开邮箱里的链接继续设置新密码。", "success");
+  }
+
+  async function handleEmailAuthSubmit(event) {
+    event.preventDefault();
+    const email = normalizeEmail(document.getElementById("emailAuthEmail")?.value || "");
+    const password = document.getElementById("emailAuthPassword")?.value || "";
+    const submit = document.getElementById("emailAuthSubmit");
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      setAuthMessage("Supabase 当前不可用，请稍后再试。", "error");
+      return;
+    }
+    if (password.length < 8) {
+      setAuthMessage("密码太弱，请至少使用 8 位并包含更强组合。", "error");
+      return;
+    }
+    if (submit) submit.disabled = true;
+    try {
+      if (authMode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          setAuthMessage(getAuthErrorMessage(error, "reset"), "error");
+          return;
+        }
+        setAuthMessage("新密码已保存，请用新密码登录。", "success");
+        setTimeout(() => {
+          setAuthMode("login");
+          window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+        }, 400);
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setAuthMessage("请输入正确的邮箱。", "error");
+        return;
+      }
+      if (authMode === "signup") {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          setAuthMessage(getAuthErrorMessage(error, "signup"), "error");
+          return;
+        }
+        currentUser = data.user || null;
+        if (currentUser?.id) await hydrateUserStateFromCloud();
+        renderAuthState();
+        renderMyWordsList();
+        setAuthMessage(data.session ? "注册成功，已经登录。" : "注册成功，请检查邮箱完成验证。", "success");
+        setTimeout(closeEmailAuth, 500);
+        return;
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setAuthMessage(getAuthErrorMessage(error, "login"), "error");
+        return;
+      }
+      currentUser = data.user || null;
+      if (currentUser?.id) await hydrateUserStateFromCloud();
+      renderAuthState();
+      renderMyWordsList();
+      setAuthMessage("登录成功，正在返回首页。", "success");
+      setTimeout(() => {
+        closeEmailAuth();
+        goHome();
+        showAppToast("登录成功");
+      }, 650);
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async function logoutEmailAuth() {
+    const logoutBtn = document.getElementById("authLogoutBtn");
+    if (logoutBtn) logoutBtn.disabled = true;
+    const supabase = await getSupabaseClient();
+    if (!supabase) {
+      currentUser = null;
+      lastSyncedSnapshot = "";
+      renderAuthState();
+      renderMyWordsList();
+      goHome();
+      showAppToast("已退出登录");
+      if (logoutBtn) logoutBtn.disabled = false;
+      return;
+    }
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setAuthMessage("退出失败，请稍后再试。", "error");
+      if (logoutBtn) logoutBtn.disabled = false;
+      return;
+    }
+    currentUser = null;
+    lastSyncedSnapshot = "";
+    renderAuthState();
+    renderMyWordsList();
+    closeEmailAuth();
+    goHome();
+    showAppToast("已退出登录");
+    if (logoutBtn) logoutBtn.disabled = false;
+  }
+
+  function isSingleWord(text) {
+    return /^[a-zA-Z]+$/.test(String(text || '').trim());
+  }
+
+  function hasChineseText(text) {
+    return /[\u4e00-\u9fff]/.test(String(text || ''));
+  }
+
+  async function fetchDictionaryWord(word) {
+    const url = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`;
+    const response = await fetch(url);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Dictionary error ${response.status}`);
+    const data = await response.json();
+    return Array.isArray(data) ? data[0] : null;
+  }
+
+  async function fetchTranslation(text) {
+    const hasChinese = hasChineseText(text);
+    const langpair = hasChinese ? 'zh-CN|en' : 'en|zh-CN';
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langpair)}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`MyMemory error ${response.status}`);
+    const data = await response.json();
+    return data?.responseData?.translatedText || '';
+  }
+
+  function renderEnglishSpeakButtons(englishText) {
+    const buttons = [];
+    if (englishText) {
+      buttons.push(`<button class="sound-btn" data-text="${escapeHtml(englishText)}" onclick="speak(this, false)">🔊 朗读英文</button>`);
+      buttons.push(`<button class="sound-btn" data-text="${escapeHtml(englishText)}" onclick="speak(this, true)">🐢 慢速朗读</button>`);
+    }
+    return buttons.length ? `<div class="sound-row" style="margin-top:14px;">${buttons.join('')}</div>` : '';
+  }
+
+  function flattenDefinitions(meanings) {
+    return (Array.isArray(meanings) ? meanings : []).flatMap(meaning =>
+      (Array.isArray(meaning.definitions) ? meaning.definitions : []).map(definition => ({
+        partOfSpeech: meaning.partOfSpeech || '',
+        definition: definition.definition || '',
+        example: definition.example || '',
+        synonyms: Array.isArray(definition.synonyms) ? definition.synonyms : []
+      }))
+    );
+  }
+
+  function extractWordData(entry, chinese) {
+    const phonetics = Array.isArray(entry?.phonetics) ? entry.phonetics : [];
+    const audio = phonetics.find(item => item?.audio)?.audio || '';
+    const phonetic = entry?.phonetic || phonetics.find(item => item?.text)?.text || '';
+    const meanings = Array.isArray(entry?.meanings) ? entry.meanings : [];
+    const partOfSpeech = meanings[0]?.partOfSpeech || '';
+    const flatDefinitions = flattenDefinitions(meanings).filter(item => item.definition).slice(0, 3);
+    const example = flatDefinitions.find(item => item.example)?.example || '';
+    const synonyms = [...new Set([
+      ...(Array.isArray(meanings[0]?.synonyms) ? meanings[0].synonyms : []),
+      ...flatDefinitions.flatMap(item => item.synonyms || [])
+    ])].filter(Boolean).slice(0, 5);
+    return {
+      word: entry?.word || '',
+      phonetic,
+      audio,
+      chinese: chinese || 'Chinese translation unavailable.',
+      partOfSpeech,
+      definitions: flatDefinitions,
+      example,
+      synonyms
+    };
+  }
+
+  function playDictionaryAudio(url) {
+    if (!url) return;
+    const audio = new Audio(url);
+    audio.play().catch(error => console.warn('Dictionary audio failed', error));
+  }
+
+  function renderLoading() {
+    const result = document.getElementById('globalSearchResult');
+    result.className = 'tool-result';
+    result.innerHTML = '<p>Searching...</p>';
+  }
+
+  function renderError(message) {
+    const result = document.getElementById('globalSearchResult');
+    result.className = 'tool-result';
+    result.innerHTML = `<p>${escapeHtml(message)}</p>`;
+  }
+
+  function renderWordResult(data) {
+    latestSearchWord = {
+      word: data.word,
+      phonetic: data.phonetic,
+      chinese: data.chinese,
+      partOfSpeech: data.partOfSpeech,
+      definition: data.definitions[0]?.definition || '',
+      example: data.example,
+      savedAt: new Date().toISOString()
+    };
+
+    const result = document.getElementById('globalSearchResult');
+    result.className = 'tool-result';
+    result.innerHTML = `
+      <div class="mode-label">Word Mode / 单词模式</div>
+      <div class="result-title-row">
+        <h4 class="result-word-title">${escapeHtml(data.word)}</h4>
+        ${data.audio ? `<button class="mini-audio-btn" onclick="playDictionaryAudio('${esc(data.audio)}')">🔊</button>` : ''}
+      </div>
+      ${data.phonetic || data.partOfSpeech ? `<div class="result-subline">${data.phonetic ? `<span>${escapeHtml(data.phonetic)}</span>` : ''}${data.partOfSpeech ? `<span>${escapeHtml(data.partOfSpeech)}</span>` : ''}</div>` : ''}
+      <div class="result-section"><strong>中文：</strong><p>${escapeHtml(data.chinese || 'Chinese translation unavailable.')}</p></div>
+      ${data.definitions.length ? `<div class="result-section"><strong>Definitions</strong><ol class="definition-list">${data.definitions.map(item => `<li>${escapeHtml(item.definition)}</li>`).join('')}</ol></div>` : ''}
+      ${data.example ? `<div class="result-section"><strong>Example</strong><p>${escapeHtml(data.example)}</p></div>` : ''}
+      ${data.synonyms.length ? `<div class="result-section"><strong>Synonyms</strong><div class="synonym-list">${data.synonyms.map(item => `<span class="tool-token">${escapeHtml(item)}</span>`).join('')}</div></div>` : ''}
+      ${renderEnglishSpeakButtons(data.word)}
+      <div class="save-row">
+        <button class="secondary" onclick="addCurrentWordToMyWords()">Add to My Words</button>
+        <span class="save-msg" id="saveWordMessage"></span>
+      </div>`;
+  }
+
+  function renderSentenceResult(original, translated) {
+    const hasChinese = hasChineseText(original);
+    const trimmedTranslation = String(translated || '').trim();
+    latestSearchWord = hasChinese && trimmedTranslation ? {
+      word: trimmedTranslation,
+      phonetic: '',
+      chinese: String(original || '').trim(),
+      partOfSpeech: '',
+      definition: '',
+      example: '',
+      savedAt: new Date().toISOString()
+    } : null;
+    const result = document.getElementById('globalSearchResult');
+    const modeLabel = hasChinese ? 'Translation Mode / 翻译模式' : 'Sentence Mode / 句子模式';
+    const translationLabel = hasChinese ? 'English translation:' : '中文翻译：';
+    const englishText = hasChinese ? translated : original;
+    result.className = 'tool-result';
+    result.innerHTML = `
+      <div class="mode-label">${modeLabel}</div>
+      <div class="result-section"><strong>Original</strong><p>${escapeHtml(original)}</p></div>
+      <div class="result-section"><strong>${translationLabel}</strong><p>${escapeHtml(translated)}</p></div>
+      <div class="result-section"><p class="tool-meta">Tip: Tap or search a single word to view its definition.</p><p class="tool-meta">提示：搜索单个单词可以查看词义、音标和例句。</p></div>
+      ${renderEnglishSpeakButtons(englishText)}
+      ${hasChinese && trimmedTranslation ? `<div class="save-row"><button class="secondary" onclick="addCurrentWordToMyWords()">Add to My Words</button><span class="save-msg" id="saveWordMessage"></span></div>` : ''}`;
+  }
+
+  function getSavedWords() {
+    try {
+      const parsed = readStoredJSON(SAVED_WORDS_KEY, []);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function addCurrentWordToMyWords() {
+    const msgEl = document.getElementById('saveWordMessage');
+    if (!latestSearchWord) {
+      if (msgEl) msgEl.textContent = '';
+      return;
+    }
+    const savedWords = getSavedWords();
+    const exists = savedWords.some(item => normalizeText(item.word) === normalizeText(latestSearchWord.word));
+    if (exists) {
+      if (msgEl) msgEl.textContent = 'Already added.';
+      return;
+    }
+    savedWords.unshift(latestSearchWord);
+    writeStoredJSON(SAVED_WORDS_KEY, savedWords);
+    if (msgEl) msgEl.textContent = 'Added to My Words';
+    renderMyWordsList();
+  }
+
+  function renderMyWordsList() {
+    const listEl = document.getElementById('myWordsList');
+    const toggleBtn = document.getElementById('myWordsToggleBtn');
+    if (!listEl) return;
+    const savedWords = getSavedWords();
+    if (toggleBtn) {
+      toggleBtn.textContent = savedWords.length ? `我的单词（${savedWords.length}）` : '我的单词';
+    }
+    if (!savedWords.length) {
+      listEl.innerHTML = `<p class="empty-mywords">还没有保存单词。先搜索一个单词，再点 “Add to My Words”。</p>`;
+      return;
+    }
+    listEl.innerHTML = savedWords.map((item, index) => `
+      <div class="mywords-item">
+        <div class="mywords-item-top">
+          <div>
+            <h5 class="mywords-word">${escapeHtml(item.word || '')}</h5>
+            <div class="mywords-meta">${escapeHtml(item.phonetic || '')}${item.partOfSpeech ? ` · ${escapeHtml(item.partOfSpeech)}` : ''}</div>
+          </div>
+          <button class="secondary mini-secondary" onclick="removeSavedWord(${index})">Remove</button>
+        </div>
+        <div class="mywords-def"><strong>中文：</strong> ${escapeHtml(item.chinese || '')}</div>
+        ${item.definition ? `<div class="mywords-def"><strong>Definition:</strong> ${escapeHtml(item.definition)}</div>` : ''}
+        ${item.example ? `<div class="mywords-def"><strong>Example:</strong> ${escapeHtml(item.example)}</div>` : ''}
+        <div class="mywords-actions">
+          ${item.word ? `<button class="secondary mini-secondary" data-text="${escapeHtml(item.word)}" onclick="speak(this, false)">🔊 朗读</button>` : ''}
+          ${item.word ? `<button class="secondary mini-secondary" data-text="${escapeHtml(item.word)}" onclick="speak(this, true)">🐢 慢速</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showMyWordsScreen() {
+    showScreen('screenMyWords');
+    renderMyWordsList();
+  }
+
+  function removeSavedWord(index) {
+    const savedWords = getSavedWords();
+    savedWords.splice(index, 1);
+    writeStoredJSON(SAVED_WORDS_KEY, savedWords);
+    renderMyWordsList();
+  }
+
+  function clearSavedWords() {
+    writeStoredJSON(SAVED_WORDS_KEY, []);
+    renderMyWordsList();
+  }
+
+  function getStoredProgress() {
+    const progress = readStoredJSON(PROGRESS_KEY, {});
+    return progress && typeof progress === "object" && !Array.isArray(progress) ? progress : {};
+  }
+
+  async function handleSearch() {
+    const input = document.getElementById('globalSearchInput').value.trim();
+    const hasChinese = hasChineseText(input);
+    const isSingleEnglishWord = /^[a-zA-Z]+$/.test(input);
+    if (!input) {
+      renderError('请输入单词或句子。');
+      return;
+    }
+
+    renderLoading();
+
+    if (isSingleEnglishWord) {
+      let dictionaryResult = null;
+      let dictionaryError = null;
+      let chineseMeaning = '';
+      let chineseFailed = false;
+
+      try {
+        dictionaryResult = await fetchDictionaryWord(input);
+      } catch (error) {
+        dictionaryError = error;
+        console.warn('Dictionary lookup failed', error);
+      }
+
+      try {
+        chineseMeaning = await fetchTranslation(input);
+      } catch (error) {
+        chineseFailed = true;
+        console.warn('Chinese translation failed', error);
+      }
+
+      if (!dictionaryResult && dictionaryError && chineseFailed) {
+        renderError('Unable to load result right now. Please try again.');
+        return;
+      }
+
+      if (!dictionaryResult) {
+        renderError('No definition found. Try another word.');
+        return;
+      }
+
+      const wordData = extractWordData(dictionaryResult, chineseFailed ? 'Chinese translation unavailable.' : chineseMeaning);
+      renderWordResult(wordData);
+      return;
+    }
+
+    try {
+      const translated = await fetchTranslation(input);
+      if (!translated) {
+        renderError('Unable to load result right now. Please try again.');
+        return;
+      }
+      renderSentenceResult(input, translated);
+    } catch (error) {
+      console.warn('Sentence translation failed', error);
+      renderError('Unable to load result right now. Please try again.');
+    }
+  }
+
+  function clearGlobalSearch() {
+    document.getElementById('globalSearchInput').value = '';
+    const result = document.getElementById('globalSearchResult');
+    result.className = 'tool-result empty';
+    result.textContent = '请输入单词或句子。';
+    latestSearchWord = null;
+  }
+
+  function resetToolPanels() {
+    clearGlobalSearch();
+    renderMyWordsList();
+  }
+
+  // ─── TTS ──────────────────────────────────────────────────
+  function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+
+  function pickVoice(lang) {
+    const all = voices.filter(v => v.lang === lang || v.lang.startsWith(lang.split('-')[0]));
+    if (lang === 'en-GB') {
+      const female = all.find(v =>
+        /female|woman|kate|serena|fiona|karen|moira|veena|victoria/i.test(v.name)
+      );
+      if (female) return female;
+    }
+    return all.find(v => v.lang === lang) || all[0] || null;
+  }
+
+  function setAccent(lang) {
+    currentAccent = lang;
+    document.getElementById('btnGB').classList.toggle('active', lang === 'en-GB');
+    document.getElementById('btnUS').classList.toggle('active', lang === 'en-US');
+  }
+
+  function speak(btnEl, slow) {
+    // Toggle off if already playing
+    if (btnEl.classList.contains('playing')) {
+      window.speechSynthesis.cancel();
+      btnEl.classList.remove('playing');
+      if (btnEl._slowTimer) clearTimeout(btnEl._slowTimer);
+      return;
+    }
+
+    const text = btnEl.getAttribute('data-text');
+    slow = (slow === true || slow === 'true');
+
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.sound-btn.playing').forEach(b => {
+      b.classList.remove('playing');
+      if (b._slowTimer) clearTimeout(b._slowTimer);
+    });
+
+    if (slow) {
+      const words = text.trim().split(/\s+/);
+      let index = 0;
+      btnEl.classList.add('playing');
+      function speakNext() {
+        if (!btnEl.classList.contains('playing')) return;
+        if (index >= words.length) { btnEl.classList.remove('playing'); return; }
+        const u = new SpeechSynthesisUtterance(words[index].toLowerCase());
+        u.lang = currentAccent;
+        u.rate = 0.75;
+        u.pitch = 1;
+        const voice = pickVoice(currentAccent);
+        if (voice) u.voice = voice;
+        u.onend = () => { index++; btnEl._slowTimer = setTimeout(speakNext, 320); };
+        window.speechSynthesis.speak(u);
+      }
+      speakNext();
+    } else {
+      const u = new SpeechSynthesisUtterance(text.toLowerCase());
+      u.lang = currentAccent;
+      u.rate = 0.95;
+      const voice = pickVoice(currentAccent);
+      if (voice) u.voice = voice;
+      btnEl.classList.add('playing');
+      u.onend = () => btnEl.classList.remove('playing');
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  // ─── Screens ──────────────────────────────────────────────
+  function showScreen(id) {
+    ['screenHome','screenDifficulty','screenGroupPicker','screenLesson','screenResult','screenMyWords']
+      .forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+  }
+
+  function goHome() {
+    window.speechSynthesis.cancel();
+    showScreen('screenHome');
+  }
+
+  // ─── Difficulty Picker ───────────────────────────────────
+  function showDifficultyPicker(category) {
+    currentCategory = category;
+    document.getElementById('diffEyebrow').textContent = CATEGORY_LABEL[category];
+    const grid = document.getElementById('difficultyGrid');
+    const scenes = getSceneConfig(category);
+    if (scenes) {
+      grid.innerHTML = scenes.map(scene => {
+        const words = getSceneWords(category, scene.id);
+        const grpCount = Math.ceil(words.length / GROUP_SIZE);
+        const sceneBadge = category === 'daily'
+          ? '生活场景'
+          : category === 'core'
+            ? 'Core Category'
+            : 'IELTS Skill';
+        return `
+          <div class="difficulty-card" onclick="showGroupPicker('${scene.id}')">
+            <span class="badge badge-${category === 'daily' ? 'daily' : category === 'core' ? 'core' : 'ielts'}">${sceneBadge}</span>
+            <h3>${scene.title}</h3>
+            <p>${scene.desc}</p>
+            <p>${words.length} 个单词 · ${grpCount} 组</p>
+            <button class="secondary">选组 →</button>
+          </div>`;
+      }).join('');
+      showScreen('screenDifficulty');
+      return;
+    }
+    grid.innerHTML = LEVELS.map(lv => {
+      const words = ALL_WORDS[category].filter(w => w.level === lv);
+      const grpCount = Math.ceil(words.length / GROUP_SIZE);
+      return `
+        <div class="difficulty-card" onclick="showGroupPicker('${lv}')">
+          <span class="badge badge-${category === 'daily' ? 'daily' : 'ielts'}">${LEVEL_LABEL[lv]}</span>
+          <h3>${{  'very-easy':'非常简单','easy':'简单','medium':'中等','hard':'难' }[lv]}</h3>
+          <p>${words.length} 个单词 · ${grpCount} 组</p>
+          <button class="secondary">选组 →</button>
+        </div>`;
+    }).join('');
+    showScreen('screenDifficulty');
+  }
+
+  function backToDifficulty() {
+    window.speechSynthesis.cancel();
+    showDifficultyPicker(currentCategory);
+  }
+
+  // ─── Group Picker ────────────────────────────────────────
+  function showGroupPicker(level) {
+    const scenes = getSceneConfig(currentCategory);
+    if (scenes) {
+      currentScene = level;
+      lessonWords = getSceneWords(currentCategory, level);
+      groups = [];
+      groupMeta = [];
+      LEVELS.forEach(lv => {
+        const levelWords = lessonWords.filter(w => w.level === lv);
+        const levelGroups = splitIntoGroups(levelWords, GROUP_SIZE);
+        levelGroups.forEach((grp, index) => {
+          groups.push(grp);
+          groupMeta.push({ level: lv, index: index + 1, total: levelGroups.length });
+        });
+      });
+    } else {
+      currentLevel = level;
+      currentScene = "";
+      lessonWords = ALL_WORDS[currentCategory].filter(w => w.level === level);
+      groups = splitIntoGroups(lessonWords, GROUP_SIZE);
+      groupMeta = groups.map((_, index) => ({ level, index: index + 1, total: groups.length }));
+    }
+
+    document.getElementById('pickerEyebrow').textContent =
+      `${CATEGORY_LABEL[currentCategory]} · ${getCurrentTrackLabel()}`;
+    document.getElementById('pickerTitle').textContent = '选择从哪组开始';
+
+    const completed = getCompletedGroups();
+    const grid = document.getElementById('groupsGrid');
+    grid.innerHTML = groups.map((grp, i) => {
+      const done = completed.includes(i);
+      return `
+      <div class="group-card" onclick="startLesson(${i})">
+        ${done ? `<div class="group-done">✓</div>` : ''}
+        <div class="gnum">${scenes ? `${LEVEL_LABEL[groupMeta[i].level]}` : `第 ${i+1} 组`}</div>
+        <div class="glabel">${grp.length} 个单词</div>
+        <div class="glabel">${scenes ? `第 ${groupMeta[i].index} 组` : ''}</div>
+        <div class="gprev">${grp.map(w => w.word).join(' · ')}</div>
+        <button class="secondary">${done ? '再练一次' : '开始学习'}</button>
+      </div>`;
+    }).join('');
+    showScreen('screenGroupPicker');
+  }
+
+  function backToGroupPicker() {
+    window.speechSynthesis.cancel();
+    if (currentCategory === 'mywords') { goHome(); return; }
+    showGroupPicker(getSceneConfig(currentCategory) ? currentScene : currentLevel);
+  }
+
+  function getSceneWords(category, sceneId) {
+    const scenes = getSceneConfig(category) || [];
+    const scene = scenes.find(item => item.id === sceneId);
+    if (!scene) return [];
+    return scene.words
+      .map(word => ALL_WORDS[category].find(item => item.word === word))
+      .filter(Boolean);
+  }
+
+  function getCurrentTrackLabel() {
+    const scenes = getSceneConfig(currentCategory);
+    if (scenes) {
+      const scene = scenes.find(item => item.id === currentScene);
+      return scene ? scene.title : '生活场景';
+    }
+    return LEVEL_LABEL[currentLevel];
+  }
+
+  // ─── Lesson ──────────────────────────────────────────────
+  function splitIntoGroups(arr, size) {
+    const r = [];
+    for (let i = 0; i < arr.length; i += size) r.push(arr.slice(i, i + size));
+    return r;
+  }
+
+  function startLesson(groupIndex) {
+    currentGroupIndex = groupIndex;
+    currentWordIndex = 0;
+    currentStep = 0;
+    reviewIndex = 0;
+    mode = "learn";
+    score = 0;
+    wrongWords = [];
+    wrongWordsIndex = 0;
+    reviewRevealed = false;
+    showScreen('screenLesson');
+    renderStep();
+  }
+
+  function restartGroup() { startLesson(currentGroupIndex); }
+  function currentGroup() { return groups[currentGroupIndex] || []; }
+  function currentWordData() {
+    if (mode === "learn") return currentGroup()[currentWordIndex];
+    if (mode === "wrong") return wrongWords[wrongWordsIndex];
+    return currentGroup()[reviewIndex];
+  }
+
+  function updateProgress() {
+    const grp = currentGroup();
+    const total = grp.length;
+    let pos, pct;
+    if (mode === "learn") {
+      pos = Math.min(currentWordIndex + 1, total);
+      pct = (currentWordIndex / total) * 70;
+    } else if (mode === "wrong") {
+      pos = Math.min(wrongWordsIndex + 1, wrongWords.length);
+      pct = 90 + (wrongWordsIndex / Math.max(wrongWords.length, 1)) * 10;
+    } else {
+      pos = Math.min(reviewIndex + 1, total);
+      pct = 70 + (reviewIndex / total) * 20;
+    }
+    document.getElementById('groupText').textContent =
+      getSceneConfig(currentCategory)
+        ? `${getCurrentTrackLabel()} · ${LEVEL_LABEL[groupMeta[currentGroupIndex]?.level || 'very-easy']} · 第 ${groupMeta[currentGroupIndex]?.index || 1} 组`
+        : `第 ${currentGroupIndex+1} 组 / 共 ${groups.length} 组`;
+    document.getElementById('wordText').textContent =
+      mode === "wrong" ? `错题 ${pos} / ${wrongWords.length}` : `${pos} / ${total}`;
+    document.getElementById('modeText').textContent =
+      mode === "learn" ? "学习模式" : mode === "wrong" ? "错题重练" : "复习模式";
+    document.getElementById('progressBar').style.width = `${pct}%`;
+  }
+
+  function renderStep() {
+    updateProgress();
+    const data = currentWordData();
+    if (!data) {
+      if (mode === "learn") {
+        mode = "review"; reviewIndex = 0; reviewRevealed = false; renderStep();
+      } else if (mode === "review") {
+        if (wrongWords.length > 0) {
+          mode = "wrong"; wrongWordsIndex = 0; reviewRevealed = false; renderStep();
+        } else { saveProgress(); showResult(); }
+      } else { saveProgress(); showResult(); }
+      return;
+    }
+    if (mode === "learn") renderLearnCard(data);
+    else renderReviewCard(data);
+  }
+
+  function renderLearnCard(data) {
+    const card = document.getElementById('lessonCard');
+    if (steps[currentStep] === "word") {
+      card.innerHTML = `
+        <div class="step-label">Step 1 · Meet the word</div>
+        <div class="word-header">
+          <div>
+            <h2 class="word">${data.word}</h2>
+            <div class="phonetic">${data.phonetic}</div>
+          </div>
+          <div class="level-chip">${LEVEL_LABEL[data.level]}</div>
+        </div>
+        <div class="meaning">${data.meaning}</div>
+        <div class="sound-row">
+          <button class="sound-btn" data-text="${data.word}" onclick="speak(this, false)">🔊 播放单词</button>
+          <button class="sound-btn" data-text="${data.word}" onclick="speak(this, true)">🐢 慢速</button>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="nextStep()">看例句 →</button>
+        </div>`;
+    }
+    if (steps[currentStep] === "sentence") {
+      const _re1 = new RegExp(data.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+      const highlighted = data.example.replace(_re1, `<span class="highlight">${data.word}</span>`);
+      card.innerHTML = `
+        <div class="step-label">Step 2 · See it in context</div>
+        <div class="sentence-box">
+          <div class="sentence-en">${highlighted}</div>
+          <div class="sentence-cn">${data.exampleCn}</div>
+        </div>
+        <div class="sound-row" style="margin-top:16px;">
+          <button class="sound-btn" data-text="${data.example}" onclick="speak(this, false)">🔊 播放例句</button>
+          <button class="sound-btn" data-text="${data.example}" onclick="speak(this, true)">🐢 慢速例句</button>
+        </div>
+        <div class="actions">
+          <button class="secondary" onclick="prevStep()">← 上一步</button>
+          <button class="primary" onclick="nextStep()">做个小题 →</button>
+        </div>`;
+    }
+    if (steps[currentStep] === "quiz") {
+      const options = [...data.quiz].sort(() => Math.random() - 0.5);
+      const _re2 = new RegExp(data.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+      const blank = data.example.replace(_re2, "______");
+      card.innerHTML = `
+        <div class="step-label">Step 3 · Quick check</div>
+        <div class="sentence-box">
+          <div class="sentence-en">${blank}</div>
+          <div class="sentence-cn">${data.exampleCn}</div>
+        </div>
+        <div class="quiz-grid">
+          ${options.map(opt =>
+            `<button class="option" onclick="checkAnswer(this,'${esc(opt)}','${esc(data.word)}')">${opt}</button>`
+          ).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>`;
+    }
+  }
+
+  function getReviewNextLabel() {
+    if (mode === "wrong") return wrongWordsIndex + 1 < wrongWords.length ? '下一个 →' : '完成 ✓';
+    return reviewIndex + 1 < currentGroup().length ? '下一个 →' : (wrongWords.length > 0 ? '错题重练 →' : '完成这一组 ✓');
+  }
+
+  function revealReview() {
+    reviewRevealed = true;
+    renderReviewCard(currentWordData());
+  }
+
+  function renderReviewCard(data) {
+    const card = document.getElementById('lessonCard');
+    const isWrong = mode === "wrong";
+    const label = isWrong ? "错题重练 · 加强记忆" : "Review · 快速复习";
+    const note = isWrong ? "这道题之前答错了，再看一遍加深印象。" : "学完一组立刻回顾，更容易留下记忆。";
+
+    if (!reviewRevealed) {
+      card.innerHTML = `
+        <div class="step-label">${label}</div>
+        <div class="word-header">
+          <div>
+            <h2 class="word">${data.word}</h2>
+            <div class="phonetic">${data.phonetic}</div>
+          </div>
+          <div class="level-chip">${LEVEL_LABEL[data.level]}</div>
+        </div>
+        <div class="meaning recall-blur">想一想中文意思…</div>
+        <div class="sound-row" style="margin-top:14px;">
+          <button class="sound-btn" data-text="${data.word}" onclick="speak(this, false)">🔊 播放单词</button>
+          <button class="sound-btn" data-text="${data.word}" onclick="speak(this, true)">🐢 慢速</button>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="revealReview()">查看答案 →</button>
+        </div>`;
+      return;
+    }
+
+    const _re3 = new RegExp(data.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+    const highlighted = data.example.replace(_re3, `<span class="highlight">${data.word}</span>`);
+    card.innerHTML = `
+      <div class="step-label">${label}</div>
+      <div class="word-header">
+        <div>
+          <h2 class="word">${data.word}</h2>
+          <div class="phonetic">${data.phonetic}</div>
+        </div>
+        <div class="level-chip">${LEVEL_LABEL[data.level]}</div>
+      </div>
+      <div class="meaning">${data.meaning}</div>
+      <div class="sentence-box">
+        <div class="sentence-en">${highlighted}</div>
+        <div class="sentence-cn">${data.exampleCn}</div>
+      </div>
+      <div class="sound-row" style="margin-top:14px;">
+        <button class="sound-btn" data-text="${data.word}" onclick="speak(this, false)">🔊 播放单词</button>
+        <button class="sound-btn" data-text="${data.word}" onclick="speak(this, true)">🐢 慢速单词</button>
+        <button class="sound-btn" data-text="${data.example}" onclick="speak(this, false)">🔊 播放例句</button>
+        <button class="sound-btn" data-text="${data.example}" onclick="speak(this, true)">🐢 慢速例句</button>
+      </div>
+      <div class="review-note">${note}</div>
+      <div class="actions">
+        <button class="primary" onclick="nextReview()">${getReviewNextLabel()}</button>
+      </div>`;
+  }
+
+  function nextStep() {
+    currentStep++;
+    if (currentStep >= steps.length) { currentStep = 0; currentWordIndex++; }
+    renderStep();
+  }
+  function prevStep() {
+    if (currentStep > 0) { currentStep--; renderStep(); }
+  }
+  function nextWordFromQuiz() {
+    currentStep = 0;
+    currentWordIndex++;
+    renderStep();
+  }
+  function checkAnswer(button, selected, correct) {
+    document.querySelectorAll('.option').forEach(b => b.disabled = true);
+    const fb = document.getElementById('feedback');
+    if (selected === correct) {
+      button.classList.add('correct'); fb.textContent = '✓ 答对了'; score++;
+    } else {
+      button.classList.add('wrong');
+      document.querySelectorAll('.option').forEach(b => {
+        if (b.textContent.trim() === correct) b.classList.add('correct');
+      });
+      fb.textContent = `正确答案是 "${correct}"`;
+      const wd = currentGroup()[currentWordIndex];
+      if (wd && !wrongWords.find(w => w.word === wd.word)) wrongWords.push(wd);
+    }
+    const correctBtn = document.createElement('button');
+    correctBtn.setAttribute('data-text', correct);
+    correctBtn.style.display = 'none';
+    document.body.appendChild(correctBtn);
+    speak(correctBtn, false);
+    setTimeout(() => { document.body.removeChild(correctBtn); }, 1000);
+    fb.innerHTML += `<div class="actions" style="margin-top:12px;"><button class="primary" onclick="nextWordFromQuiz()">下一个单词 →</button></div>`;
+  }
+  function nextReview() {
+    reviewRevealed = false;
+    if (mode === "wrong") { wrongWordsIndex++; } else { reviewIndex++; }
+    renderStep();
+  }
+
+  function getProgressKey() {
+    return getSceneConfig(currentCategory)
+      ? `${currentCategory}_${currentScene}`
+      : `${currentCategory}_${currentLevel}`;
+  }
+
+  function saveProgress() {
+    try {
+      const progress = getStoredProgress();
+      const key = getProgressKey();
+      if (!progress[key]) progress[key] = [];
+      if (!progress[key].includes(currentGroupIndex)) progress[key].push(currentGroupIndex);
+      writeStoredJSON(PROGRESS_KEY, progress);
+    } catch (e) {}
+  }
+
+  function getCompletedGroups() {
+    try {
+      const progress = getStoredProgress();
+      return progress[getProgressKey()] || [];
+    } catch (e) { return []; }
+  }
+
+  function showResult() {
+    showScreen('screenResult');
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('finalScore').textContent = `Score: ${score} / ${currentGroup().length}`;
+    document.getElementById('resultText').textContent =
+      getSceneConfig(currentCategory)
+        ? `完成了「${CATEGORY_LABEL[currentCategory]} · ${getCurrentTrackLabel()} · ${LEVEL_LABEL[groupMeta[currentGroupIndex]?.level || 'very-easy']}」第 ${groupMeta[currentGroupIndex]?.index || 1} 组，共 ${currentGroup().length} 个单词。`
+        : `完成了「${CATEGORY_LABEL[currentCategory]} · ${getCurrentTrackLabel()}」第 ${currentGroupIndex+1} 组，共 ${currentGroup().length} 个单词。`;
+    const hasNext = currentGroupIndex + 1 < groups.length;
+    document.getElementById('resultActions').innerHTML = `
+      ${hasNext ? `<button class="primary" onclick="startLesson(${currentGroupIndex + 1})">下一组 →</button>` : ''}
+      <button class="${hasNext ? 'secondary' : 'primary'}" onclick="restartGroup()">再练这一组</button>
+      <button class="secondary" onclick="backToGroupPicker()">返回选组</button>
+      <button class="secondary" onclick="goHome()">首页</button>`;
+  }
+  function toLearnWord(saved) {
+    const distractors = allWordEntries
+      .filter(e => e.word !== saved.word)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(e => e.word);
+    return {
+      level: 'easy',
+      word: saved.word,
+      phonetic: saved.phonetic || '',
+      meaning: saved.chinese || saved.definition || '',
+      example: saved.example || saved.word + '.',
+      exampleCn: saved.definition || '',
+      quiz: [saved.word, ...distractors].sort(() => Math.random() - 0.5)
+    };
+  }
+
+  function startMyWordsLesson() {
+    const saved = getSavedWords();
+    if (!saved.length) return;
+    currentCategory = 'mywords';
+    currentLevel = 'easy';
+    currentScene = 'mywords';
+    lessonWords = saved.map(toLearnWord);
+    groups = splitIntoGroups(lessonWords, GROUP_SIZE);
+    groupMeta = groups.map((_, i) => ({ level: 'easy', index: i + 1, total: groups.length }));
+    startLesson(0);
+  }
+
+  function esc(str) {
+    return String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  }
+
+  buildWordIndex();
+  document.getElementById('authCloseBtn')?.addEventListener('click', closeEmailAuth);
+  document.getElementById('authForgotBtn')?.addEventListener('click', sendPasswordReset);
+  document.getElementById('emailAuthModal')?.addEventListener('click', (event) => {
+    if (event.target?.id === 'emailAuthModal') closeEmailAuth();
+  });
+  document.querySelectorAll('[data-auth-tab]').forEach((button) => {
+    button.addEventListener('click', () => setAuthMode(button.dataset.authTab));
+  });
+  document.getElementById('emailAuthForm')?.addEventListener('submit', handleEmailAuthSubmit);
+  resetToolPanels();
+  initSupabaseAuth();
+  window.addEventListener('pageshow', () => {
+    resetToolPanels();
+    initSupabaseAuth();
+  });
+</script>
+</body>
+</html>
